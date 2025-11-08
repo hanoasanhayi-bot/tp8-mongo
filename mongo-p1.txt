@@ -1,0 +1,79 @@
+-- 1
+use ecommerceDB
+db.createCollection("produits")
+db.createCollection("clients")
+db.createCollection("commandes")
+
+-- 2
+db.produits.insertMany([
+  {nom: "Smartphone XYZ", categorie: "Électronique", prix: 599.99, stock: 10},
+  {nom: "Chaussures de sport", categorie: "Mode", prix: 75.00, stock: 30},
+  {nom: "Laptop ABC", categorie: "Électronique", prix: 899.99, stock: 5},
+  {nom: "Livre de recettes", categorie: "Livres", prix: 20.00, stock: 50},
+  {nom: "Casque audio", categorie: "Électronique", prix: 49.99, stock: 25}
+])
+
+
+db.clients.insertMany([
+  {nom: "Ahmed Ben Saïd", email: "ahmed.ben.said@mail.com", adresse: "10 Rue Al Madina, Casablanca, Maroc", telephone: "+212600123456"},
+  {nom: "Fatima El Khalil", email: "fatima.el.khalil@mail.com", adresse: "25 Avenue des Palmiers, Rabat, Maroc", telephone: "+212600987654"},
+  {nom: "Noura Bakkar", email: "noura.bakkar@mail.com", adresse: "22 Rue des Palmiers, Tunis, Tunisie", telephone: "+216983456789"},
+  {nom: "Aisha Darwish", email: "aisha.darwish@mail.com", adresse: "35 Rue Al Kindi, Damas, Syrie", telephone: "+963991234567"},
+  {nom: "Hassan Al-Haddad", email: "hassan.haddad@mail.com", adresse: "12 Rue Al Mutanabi, Bagdad, Irak", telephone: "+964781223344"}
+])
+
+
+db.commandes.insertMany([
+  {
+    client: "Fatima El Khalil",
+    produits: [{nom: "Smartphone XYZ", quantite:1}, {nom: "Livre de recettes", quantite:2}],
+    date_commande: ISODate("2024-11-01"),
+    statut: "livrée",
+    montant_total: 639.99
+  },
+  {
+    client: "Hassan Al-Haddad",
+    produits: [{nom: "Laptop ABC", quantite:1}, {nom: "Casque audio", quantite:1}],
+    date_commande: ISODate("2024-11-03"),
+    statut: "en cours",
+    montant_total: 949.98
+  }
+])
+
+-- 3
+db.produits.find({stock: {$gt: 0}})
+
+-- 4
+db.clients.find({adresse: /Paris/i})
+
+-- 5
+db.commandes.find({client: "Alice Dupont"})
+
+-- 6
+db.commandes.find({statut: "livrée"})
+
+-- 7
+ db.produits.updateOne(
+  {nom: "Smartphone XYZ"},
+  {$inc: {stock: 10}}
+)
+
+-- 8
+db.commandes.updateOne({client: "Hassan Al-Haddad"}, {$set: {statut: "expédiée"}})
+
+-- 9
+db.produits.deleteOne({stock: 0})
+
+-- 10
+db.commandes.deleteOne({statut: "annulée"})
+
+-- 11
+db.produits.find({categorie: "Électronique", prix: {$lt: 100}})
+
+-- 12
+db.commandes.aggregate([
+  {$group: {_id: "$client", total_commandes: {$sum: 1}}}
+])
+
+-- 13
+db.produits.find().sort({prix: -1}).limit(5)
